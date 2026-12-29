@@ -1,0 +1,1014 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мой Календарь & Спорт</title>
+
+  <!-- Цвет статус-бара и настройки для Android / iOS (чтобы открывалось как приложение) -->
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Спорт и Дела" />
+
+  <!-- Встроенная стильная SVG-иконка (аватарка для ярлыка на рабочем столе) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23g)'/%3E%3Crect x='22' y='26' width='84' height='78' rx='18' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='22' y='26' width='84' height='22' rx='12' fill='%23dbeafe'/%3E%3Crect x='39' y='15' width='10' height='20' rx='5' fill='%23ffffff'/%3E%3Crect x='79' y='15' width='10' height='20' rx='5' fill='%23ffffff'/%3E%3Cpath d='M42 74h44M36 66v16M44 62v24M84 62v24M92 66v16' stroke='%232563eb' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23g)'/%3E%3Crect x='22' y='26' width='84' height='78' rx='18' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='22' y='26' width='84' height='22' rx='12' fill='%23dbeafe'/%3E%3Crect x='39' y='15' width='10' height='20' rx='5' fill='%23ffffff'/%3E%3Crect x='79' y='15' width='10' height='20' rx='5' fill='%23ffffff'/%3E%3Cpath d='M42 74h44M36 66v16M44 62v24M84 62v24M92 66v16' stroke='%232563eb' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          boxShadow: {
+            soft: '0 8px 30px -12px rgba(15, 23, 42, 0.12)',
+            card: '0 2px 12px -4px rgba(15, 23, 42, 0.08)'
+          },
+          keyframes: {
+            fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+            slideUp: { '0%': { transform: 'translateY(24px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.2s ease-out',
+            'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Основной контейнер мобильного приложения -->
+  <div class="max-w-md mx-auto min-h-screen bg-[#f8fafc] shadow-xl flex flex-col relative pb-24">
+
+    <!-- ШАПКА -->
+    <header class="px-5 pt-4 pb-1.5 bg-[#f8fafc] sticky top-0 z-20">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="monthTitle" class="text-xl font-extrabold text-slate-900 tracking-tight capitalize">Декабрь 2026</h1>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="todayBtn" class="px-2.5 py-1 rounded-full bg-white text-[11px] font-semibold text-slate-700 shadow-card border border-slate-200/70 active:scale-95 transition">
+            Сегодня
+          </button>
+          <button id="prevMonthBtn" aria-label="Предыдущий месяц" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-slate-600 shadow-card border border-slate-200/70 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button id="nextMonthBtn" aria-label="Следующий месяц" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-slate-600 shadow-card border border-slate-200/70 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Чистая легенда категорий (скрывается во вкладке «Аккаунт») -->
+      <div id="headerLegend" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar mt-2">
+        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>Зал
+        </span>
+        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-cyan-500"></span>Бассейн
+        </span>
+        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>Съёмка
+        </span>
+        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Школа
+        </span>
+      </div>
+    </header>
+
+    <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
+    <main id="scheduleTab" class="flex-1 flex flex-col">
+      <!-- Карточка календаря (поддерживает свайп влево/вправо) -->
+      <section class="px-4 mt-2">
+        <div id="calendarSwipeCard" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 select-none touch-pan-y">
+          <div class="grid grid-cols-7 text-center mb-2">
+            <span class="text-[11px] font-semibold text-slate-400">Пн</span>
+            <span class="text-[11px] font-semibold text-slate-400">Вт</span>
+            <span class="text-[11px] font-semibold text-slate-400">Ср</span>
+            <span class="text-[11px] font-semibold text-slate-400">Чт</span>
+            <span class="text-[11px] font-semibold text-slate-400">Пт</span>
+            <span class="text-[11px] font-semibold text-rose-400">Сб</span>
+            <span class="text-[11px] font-semibold text-rose-400">Вс</span>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-y-1.5 text-center"></div>
+          <p class="text-[10px] text-center text-slate-300 font-medium mt-2.5">← свайпай для смены месяца →</p>
+        </div>
+      </section>
+
+      <!-- Заголовок выбранного дня -->
+      <section class="px-5 mt-5 flex items-end justify-between">
+        <div>
+          <p id="selectedWeekday" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Вторник</p>
+          <h2 id="selectedDateLabel" class="text-xl font-bold text-slate-900">29 декабря</h2>
+        </div>
+        <span id="eventsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">
+          0 событий
+        </span>
+      </section>
+
+      <!-- Список событий на выбранный день -->
+      <section id="agendaList" class="px-4 mt-3 space-y-3 flex-1 pb-6"></section>
+    </main>
+
+    <!-- ВКЛАДКА 2: АККАУНТ И ПРОГРЕСС -->
+    <main id="profileTab" class="hidden flex-1 px-4 mt-2 pb-6 space-y-4 animate-fade-in">
+      <!-- Карточка профиля -->
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-100 flex items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-2xl font-extrabold shadow-md shadow-blue-500/20 shrink-0">
+          С
+        </div>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Мой прогресс</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Спорт • Школа • Съёмки</p>
+          <span id="profileRankBadge" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[11px] font-bold">
+            Начинающий атлет
+          </span>
+        </div>
+      </div>
+
+      <!-- Переключатель периода: За месяц / За всё время -->
+      <div class="bg-slate-200/70 p-1 rounded-2xl flex items-center gap-1">
+        <button id="statsMonthBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition active:scale-[0.98]">
+          За этот месяц
+        </button>
+        <button id="statsAllBtn" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 transition active:scale-[0.98]">
+          За всё время
+        </button>
+      </div>
+
+      <!-- Сетка ключевых цифр -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+          <p class="text-[11px] font-bold uppercase text-blue-600">Зал</p>
+          <p id="statWorkouts" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">тренировок закрыто</p>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+          <p class="text-[11px] font-bold uppercase text-cyan-600">Бассейн</p>
+          <p id="statPool" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">посещений отмечено</p>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+          <p class="text-[11px] font-bold uppercase text-emerald-600">Упражнений</p>
+          <p id="statExercises" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">выполнено всего</p>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+          <p class="text-[11px] font-bold uppercase text-amber-600">Закрытые дела</p>
+          <p id="statTasks" class="text-3xl font-extrabold text-slate-900 mt-1">0 / 0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">школа, съёмки, личное</p>
+        </div>
+      </div>
+
+      <!-- Разбивка по категориям -->
+      <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-100">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3.5">Задачи по категориям</h3>
+        <div id="categoryBreakdown" class="space-y-3"></div>
+      </div>
+    </main>
+
+    <!-- Плавающая кнопка «+ Добавить» -->
+    <button id="openAddModalBtn" class="fixed bottom-24 right-1/2 translate-x-[calc(min(100vw,28rem)/2-1.25rem)] z-30 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3.5 rounded-2xl shadow-lg shadow-blue-500/30 active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      <span>Добавить</span>
+    </button>
+
+    <!-- Нижнее меню навигации -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/70 px-6 py-2.5 flex items-center justify-around">
+      <button id="navScheduleBtn" class="flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-blue-600 bg-blue-50 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+        <span class="text-[11px] font-bold">Расписание</span>
+      </button>
+      <button id="navProfileBtn" class="flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 20c0-3.866 3.134-7 7-7s7 3.134 7 7"/></svg>
+        <span class="text-[11px] font-bold">Аккаунт</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Тренировка А / Тренировка B -->
+  <div id="workoutModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+    <div class="w-full max-w-md max-h-[90vh] bg-[#f8fafc] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
+      <div class="bg-white px-5 pt-4 pb-3 border-b border-slate-100 sticky top-0 z-10">
+        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[11px] font-bold uppercase">Зал</span>
+              <span id="workoutModalDate" class="text-xs font-medium text-slate-400"></span>
+            </div>
+            <h3 id="workoutModalTitle" class="text-xl font-extrabold text-slate-900 mt-1">Тренировка А</h3>
+            <p id="workoutModalSubtitle" class="text-xs text-slate-500 mt-0.5">~60 мин • 18:00–19:00</p>
+          </div>
+          <button onclick="closeModal('workoutModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="mt-3">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
+            <span>Прогресс тренировки</span>
+            <span id="workoutProgressText">0 / 5</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="workoutProgressBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="workoutExercisesContainer" class="p-4 space-y-3 overflow-y-auto no-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Бассейн -->
+  <div id="poolModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-600 text-[11px] font-bold uppercase">Бассейн</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-1">Свободное плавание</h3>
+          <p id="poolModalDate" class="text-xs text-slate-400 mt-0.5">Суббота • 12:00–12:45</p>
+        </div>
+        <button onclick="closeModal('poolModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 p-4 rounded-2xl bg-cyan-50/60 border border-cyan-100 flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-9 h-9 text-cyan-500" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 42c4 0 4-4 8-4s4 4 8 4 4-4 8-4 4 4 8 4 4-4 8-4 4 4 8 4"/>
+            <path d="M8 52c4 0 4-4 8-4s4 4 8 4 4-4 8-4 4 4 8 4 4-4 8-4 4 4 8 4"/>
+            <circle cx="44" cy="20" r="5"/>
+            <path d="M16 32l14-8 10 4 8-2"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-slate-800">Бассейн • 40–45 мин</p>
+          <p class="text-xs text-slate-600 mt-1">Отличная разгрузка для спины и кардио в комфортном темпе.</p>
+        </div>
+      </div>
+
+      <button id="togglePoolDoneBtn" class="w-full mt-5 py-3.5 rounded-2xl font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
+        Отметить: Сходил / Выполнено
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: Добавить свой план -->
+  <div id="addEventModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-[2px] animate-fade-in">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Новый план</h3>
+        <button onclick="closeModal('addEventModal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="addEventForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Название</label>
+          <input id="eventTitleInput" type="text" required placeholder="Например: Контрольная, съёмка или встреча" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Дата</label>
+            <input id="eventDateInput" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Время</label>
+            <input id="eventTimeInput" type="time" value="16:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Категория</label>
+          <div class="grid grid-cols-4 gap-2" id="categorySelector">
+            <button type="button" data-cat="school" class="cat-btn py-2 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500">Школа</button>
+            <button type="button" data-cat="shoot" class="cat-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600">Съёмка</button>
+            <button type="button" data-cat="personal" class="cat-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600">Личное</button>
+            <button type="button" data-cat="sport" class="cat-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600">Спорт</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Короткая заметка</label>
+          <textarea id="eventNoteInput" rows="2" placeholder="Детали, адрес, что взять с собой..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 active:scale-[0.98] transition mt-2">
+          Сохранить в календарь
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Тост уведомлений -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // ДАННЫЕ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const STORAGE_KEYS = {
+      customEvents: 'sport_cal_custom_events_v1',
+      workoutProgress: 'sport_cal_workout_progress_v1',
+      poolDone: 'sport_cal_pool_done_v1'
+    };
+
+    const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const MONTHS_GENITIVE = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const WEEKDAYS = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+
+    const WORKOUTS = {
+      A: {
+        title: 'Тренировка А',
+        subtitle: '~60 мин • 18:00–19:00 • Грудь, спина, ноги, руки',
+        exercises: [
+          {
+            id: 'a1',
+            name: 'Жим в тренажёре сидя',
+            sets: '3 × 8–12 • отдых 2 мин',
+            why: 'База для плотности груди и передней дельты.',
+            how: 'Лопатки прижаты к спинке. Выжимай вперёд без щелчка в локтях, возвращай плавно.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="14" y="18" width="10" height="28" rx="3"/><path d="M24 32h22M46 22v20M18 46l-4 10M30 46l4 10"/></svg>`
+          },
+          {
+            id: 'a2',
+            name: 'Тяга горизонтального блока',
+            sets: '3 × 10–12 • отдых 2 мин',
+            why: 'Толщина спины и красивая осанка.',
+            how: 'Спина прямая, тяни рукоять к низу живота за счёт сведения лопаток.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 32h32M42 24v16M18 18v28M26 46h18"/></svg>`
+          },
+          {
+            id: 'a3',
+            name: 'Жим ногами в тренажёре',
+            sets: '3 × 10–15 • отдых 2 мин',
+            why: 'Пропорции низа и гормональный отклик.',
+            how: 'Поясница плотно прижата, опускай платформу до 90° в коленях.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 46l18-10 14 14M38 14l14 14M12 46h28"/></svg>`
+          },
+          {
+            id: 'a4',
+            name: 'Подъём гантелей на бицепс',
+            sets: '3 × 10–14 • отдых 90 сек',
+            why: 'Прямой объём передней части руки.',
+            how: 'Локти прижаты к корпусу, вверху короткая пауза, опускай медленно.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 46V26l14 8 14-14"/><circle cx="48" cy="18" r="5"/></svg>`
+          },
+          {
+            id: 'a5',
+            name: 'Разгибания на блоке с канатом',
+            sets: '3 × 12–15 • отдых 90 сек',
+            why: 'Трицепс даёт до 2/3 объёма руки.',
+            how: 'Локти зафиксированы по бокам, тяни канат вниз и чуть в стороны.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M32 10v24M24 44l8-10 8 10M20 48h24"/></svg>`
+          }
+        ]
+      },
+      B: {
+        title: 'Тренировка B',
+        subtitle: '~60 мин • 18:00–19:00 • Ширина спины, плечи, руки',
+        exercises: [
+          {
+            id: 'b1',
+            name: 'Тяга верхнего блока',
+            sets: '3 × 8–12 • отдых 2 мин',
+            why: 'V-образный силуэт и широкая спина.',
+            how: 'Хват чуть шире плеч, тяни перекладину к верху груди без раскачки.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 16h36M32 16v18M20 34l12 12 12-12"/></svg>`
+          },
+          {
+            id: 'b2',
+            name: 'Жим под наклоном вверх',
+            sets: '3 × 8–12 • отдых 2 мин',
+            why: 'Верх груди — главный акцент торса.',
+            how: 'Наклон скамьи 30–45°, опускай подконтрольно, жми вверх без звона.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 46l24-24M26 22l18 18M12 52h36"/></svg>`
+          },
+          {
+            id: 'b3',
+            name: 'Махи гантелями в стороны',
+            sets: '3–4 × 12–15 • отдых 60–90 сек',
+            why: 'Ширина плеч. Бери лёгкий вес.',
+            how: 'Лёгкий наклон вперёд, разводи до уровня плеч, кисть не выше локтя.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="18" r="5"/><path d="M32 23v22M12 30h40"/></svg>`
+          },
+          {
+            id: 'b4',
+            name: 'Сгибание рук «молот»',
+            sets: '3 × 10–12 • отдых 90 сек',
+            why: 'Уплотняет руку и качает предплечье.',
+            how: 'Ладони смотрят друг на друга, поднимай без раскачки спиной.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 48V28l12-8M42 48V28l-8-6"/></svg>`
+          },
+          {
+            id: 'b5',
+            name: 'Планка / скручивания',
+            sets: '3 подхода • отдых 60 сек',
+            why: 'Крепкий пресс и защита поясницы.',
+            how: 'Держи корпус ровно (30–60 сек) или делай 12–15 чистых скручиваний.',
+            svg: `<svg class="w-10 h-10 text-blue-600" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M10 42h44M16 42l8-12 24 6 4 6"/></svg>`
+          }
+        ]
+      }
+    };
+
+    const CATEGORY_META = {
+      school:   { label: 'Школа',   dot: 'bg-emerald-500', badge: 'bg-emerald-50 text-emerald-700' },
+      shoot:    { label: 'Съёмка',  dot: 'bg-amber-500',   badge: 'bg-amber-50 text-amber-700' },
+      personal: { label: 'Личное',  dot: 'bg-slate-400',   badge: 'bg-slate-100 text-slate-700' },
+      sport:    { label: 'Спорт',   dot: 'bg-blue-600',    badge: 'bg-blue-50 text-blue-700' }
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        showToast('Не удалось сохранить данные');
+      }
+    }
+
+    const today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let selectedDateStr = formatDate(today);
+    let selectedCategory = 'school';
+    let activeWorkoutDate = null;
+    let activeWorkoutId = null;
+    let statsPeriod = 'month'; // 'month' | 'all'
+
+    let customEvents = loadJSON(STORAGE_KEYS.customEvents, []);
+    let workoutProgress = loadJSON(STORAGE_KEYS.workoutProgress, {});
+    let poolDone = loadJSON(STORAGE_KEYS.poolDone, {});
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getAutoSportForDate(dateObj) {
+      const dow = dateObj.getDay(); // 0=Вс, 1=Пн, 2=Вт, 3=Ср, 4=Чт, 5=Пт, 6=Сб
+      if (dow === 2) return { type: 'workout', id: 'A', label: 'Тренировка А', time: '18:00–19:00' };
+      if (dow === 4) return { type: 'workout', id: 'B', label: 'Тренировка B', time: '18:00–19:00' };
+      if (dow === 6) return { type: 'pool', id: 'pool', label: 'Бассейн', time: '12:00–12:45' };
+      return null;
+    }
+
+    // =========================================================================
+    // РЕНДЕР КАЛЕНДАРЯ И СПИСКА ДЕЛ
+    // =========================================================================
+    function renderCalendar() {
+      document.getElementById('monthTitle').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const lastDay = new Date(currentYear, currentMonth + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Пн = 0
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += '<div></div>';
+      }
+
+      const todayStr = formatDate(today);
+
+      for (let day = 1; day <= lastDay.getDate(); day++) {
+        const d = new Date(currentYear, currentMonth, day);
+        const dateStr = formatDate(d);
+        const isSelected = dateStr === selectedDateStr;
+        const isToday = dateStr === todayStr;
+        const autoSport = getAutoSportForDate(d);
+        const dayEvents = customEvents.filter(e => e.date === dateStr);
+
+        let dotsHTML = '';
+        if (autoSport && autoSport.type === 'workout') dotsHTML += `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-600'}"></span>`;
+        if (autoSport && autoSport.type === 'pool') dotsHTML += `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-cyan-500'}"></span>`;
+        dayEvents.slice(0, 2).forEach(ev => {
+          const dotColor = CATEGORY_META[ev.category]?.dot || 'bg-slate-400';
+          dotsHTML += `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white/90' : dotColor}"></span>`;
+        });
+
+        const btn = document.createElement('button');
+        btn.className = `flex flex-col items-center justify-center h-11 rounded-2xl transition active:scale-90 ${
+          isSelected
+            ? 'bg-blue-600 text-white font-bold shadow-md shadow-blue-500/25'
+            : isToday
+              ? 'bg-blue-50 text-blue-600 font-bold'
+              : 'text-slate-700 hover:bg-slate-100 font-medium'
+        }`;
+        btn.innerHTML = `<span class="text-sm leading-none">${day}</span><div class="flex items-center gap-0.5 mt-1.5 h-1.5">${dotsHTML}</div>`;
+        btn.onclick = () => {
+          selectedDateStr = dateStr;
+          renderCalendar();
+          renderAgenda();
+        };
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderAgenda() {
+      const d = parseDate(selectedDateStr);
+      document.getElementById('selectedWeekday').textContent = WEEKDAYS[d.getDay()];
+      document.getElementById('selectedDateLabel').textContent = `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]}`;
+
+      const autoSport = getAutoSportForDate(d);
+      const dayEvents = customEvents.filter(e => e.date === selectedDateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const totalCount = (autoSport ? 1 : 0) + dayEvents.length;
+
+      document.getElementById('eventsCountBadge').textContent =
+        totalCount === 0 ? 'Свободный день' : `${totalCount} ${plural(totalCount, ['событие', 'события', 'событий'])}`;
+
+      const list = document.getElementById('agendaList');
+      list.innerHTML = '';
+
+      if (autoSport && autoSport.type === 'workout') {
+        const w = WORKOUTS[autoSport.id];
+        const key = `${selectedDateStr}_${autoSport.id}`;
+        const doneMap = workoutProgress[key] || {};
+        const doneCount = Object.values(doneMap).filter(Boolean).length;
+        const totalEx = w.exercises.length;
+        const isAllDone = doneCount >= totalEx;
+
+        const card = document.createElement('button');
+        card.className = 'w-full text-left bg-white rounded-3xl p-4 shadow-card border border-blue-100 flex items-center justify-between gap-3 active:scale-[0.98] transition';
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl ${isAllDone ? 'bg-emerald-500' : 'bg-blue-600'} text-white flex items-center justify-center shrink-0 shadow-sm font-extrabold text-lg">
+              ${isAllDone ? '✓' : autoSport.id}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 text-[10px] font-bold uppercase">Зал</span>
+                <span class="text-xs font-medium text-slate-400">${autoSport.time}</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900 mt-0.5 truncate">${w.title}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">Выполнено: ${doneCount} из ${totalEx} упр.</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        `;
+        card.onclick = () => openWorkoutModal(selectedDateStr, autoSport.id);
+        list.appendChild(card);
+      }
+
+      if (autoSport && autoSport.type === 'pool') {
+        const isDone = !!poolDone[selectedDateStr];
+        const card = document.createElement('button');
+        card.className = 'w-full text-left bg-white rounded-3xl p-4 shadow-card border border-cyan-100 flex items-center justify-between gap-3 active:scale-[0.98] transition';
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl ${isDone ? 'bg-emerald-500' : 'bg-cyan-500'} text-white flex items-center justify-center shrink-0 shadow-sm text-xl font-bold">
+              ${isDone ? '✓' : '≈'}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-600 text-[10px] font-bold uppercase">Бассейн</span>
+                <span class="text-xs font-medium text-slate-400">${autoSport.time}</span>
+              </div>
+              <h4 class="text-base font-bold text-slate-900 mt-0.5">Бассейн</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${isDone ? 'Отмечено как выполнено' : 'Свободное плавание 40–45 мин'}</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        `;
+        card.onclick = () => openPoolModal(selectedDateStr);
+        list.appendChild(card);
+      }
+
+      dayEvents.forEach(ev => {
+        const meta = CATEGORY_META[ev.category] || CATEGORY_META.personal;
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-4 shadow-card border border-slate-100 flex items-start justify-between gap-3 transition ${ev.completed ? 'opacity-65' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <button onclick="toggleCustomEvent('${ev.id}')" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+              ev.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 text-transparent hover:border-blue-500'
+            }">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md ${meta.badge} text-[10px] font-bold uppercase">${meta.label}</span>
+                ${ev.time ? `<span class="text-xs font-medium text-slate-400">${ev.time}</span>` : ''}
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 mt-1 break-words ${ev.completed ? 'line-through text-slate-500' : ''}">${escapeHTML(ev.title)}</h4>
+              ${ev.note ? `<p class="text-xs text-slate-500 mt-0.5 break-words">${escapeHTML(ev.note)}</p>` : ''}
+            </div>
+          </div>
+          <button onclick="deleteCustomEvent('${ev.id}')" aria-label="Удалить" class="w-8 h-8 rounded-full text-slate-300 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center shrink-0 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4h6v3M4 7h16"/></svg>
+          </button>
+        `;
+        list.appendChild(card);
+      });
+
+      if (totalCount === 0) {
+        list.innerHTML = `
+          <div class="bg-white/70 border border-dashed border-slate-200 rounded-3xl p-8 text-center">
+            <p class="text-sm font-semibold text-slate-500">На этот день планов нет</p>
+            <p class="text-xs text-slate-400 mt-1">Нажми «+ Добавить», чтобы записать школу, съёмку или дела.</p>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // ТРЕНИРОВКИ И БАССЕЙН
+    // =========================================================================
+    function openWorkoutModal(dateStr, workoutId) {
+      activeWorkoutDate = dateStr;
+      activeWorkoutId = workoutId;
+      const d = parseDate(dateStr);
+      const w = WORKOUTS[workoutId];
+      document.getElementById('workoutModalDate').textContent = `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]}`;
+      document.getElementById('workoutModalTitle').textContent = w.title;
+      document.getElementById('workoutModalSubtitle').textContent = w.subtitle;
+      renderWorkoutExercises();
+      showModal('workoutModal');
+    }
+
+    function renderWorkoutExercises() {
+      const w = WORKOUTS[activeWorkoutId];
+      const key = `${activeWorkoutDate}_${activeWorkoutId}`;
+      const doneMap = workoutProgress[key] || {};
+      const doneCount = Object.values(doneMap).filter(Boolean).length;
+      const total = w.exercises.length;
+
+      document.getElementById('workoutProgressText').textContent = `${doneCount} / ${total}`;
+      document.getElementById('workoutProgressBar').style.width = `${Math.round((doneCount / total) * 100)}%`;
+
+      const container = document.getElementById('workoutExercisesContainer');
+      container.innerHTML = w.exercises.map(ex => {
+        const isDone = !!doneMap[ex.id];
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-card border ${isDone ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} flex items-start gap-3">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+              ${ex.svg}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="text-sm font-bold text-slate-900 ${isDone ? 'line-through text-slate-400' : ''}">${ex.name}</h4>
+              <p class="text-[11px] font-semibold text-blue-600 mt-0.5">${ex.sets}</p>
+              <p class="text-[11px] text-slate-500 mt-1"><span class="font-semibold text-slate-700">Зачем:</span> ${ex.why}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5"><span class="font-semibold text-slate-700">Как:</span> ${ex.how}</p>
+            </div>
+            <button onclick="toggleExercise('${ex.id}')" class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+              isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 text-transparent'
+            }">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleExercise(exId) {
+      const key = `${activeWorkoutDate}_${activeWorkoutId}`;
+      if (!workoutProgress[key]) workoutProgress[key] = {};
+      workoutProgress[key][exId] = !workoutProgress[key][exId];
+      saveJSON(STORAGE_KEYS.workoutProgress, workoutProgress);
+      renderWorkoutExercises();
+      renderAgenda();
+      renderCalendar();
+    }
+
+    function openPoolModal(dateStr) {
+      const d = parseDate(dateStr);
+      document.getElementById('poolModalDate').textContent = `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]} • 12:00–12:45`;
+      const btn = document.getElementById('togglePoolDoneBtn');
+      const isDone = !!poolDone[dateStr];
+
+      btn.className = isDone
+        ? 'w-full mt-5 py-3.5 rounded-2xl font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2 bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
+        : 'w-full mt-5 py-3.5 rounded-2xl font-bold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2 bg-cyan-500 text-white shadow-md shadow-cyan-500/20';
+      btn.textContent = isDone ? '✓ Выполнено (нажми, чтобы снять)' : 'Отметить: Сходил / Выполнено';
+
+      btn.onclick = () => {
+        poolDone[dateStr] = !poolDone[dateStr];
+        saveJSON(STORAGE_KEYS.poolDone, poolDone);
+        closeModal('poolModal');
+        renderAgenda();
+        renderCalendar();
+        showToast(poolDone[dateStr] ? 'Бассейн отмечен! 💪' : 'Отметка снята');
+      };
+
+      showModal('poolModal');
+    }
+
+    // =========================================================================
+    // ЛИЧНЫЕ ПЛАНЫ
+    // =========================================================================
+    function toggleCustomEvent(id) {
+      const ev = customEvents.find(e => e.id === id);
+      if (!ev) return;
+      ev.completed = !ev.completed;
+      saveJSON(STORAGE_KEYS.customEvents, customEvents);
+      renderAgenda();
+    }
+
+    function deleteCustomEvent(id) {
+      customEvents = customEvents.filter(e => e.id !== id);
+      saveJSON(STORAGE_KEYS.customEvents, customEvents);
+      renderAgenda();
+      renderCalendar();
+      showToast('План удалён');
+    }
+
+    document.getElementById('openAddModalBtn').onclick = () => {
+      document.getElementById('eventDateInput').value = selectedDateStr;
+      showModal('addEventModal');
+    };
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.onclick = () => {
+        selectedCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600';
+        });
+        const activeStyles = {
+          school:   'border-emerald-200 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-500',
+          shoot:    'border-amber-200 bg-amber-50 text-amber-700 ring-2 ring-amber-500',
+          personal: 'border-slate-300 bg-slate-200 text-slate-800 ring-2 ring-slate-400',
+          sport:    'border-blue-200 bg-blue-50 text-blue-700 ring-2 ring-blue-500'
+        };
+        btn.className = `cat-btn py-2 rounded-xl text-xs font-semibold border ${activeStyles[selectedCategory]}`;
+      };
+    });
+
+    document.getElementById('addEventForm').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('eventTitleInput').value.trim();
+      const date = document.getElementById('eventDateInput').value;
+      const time = document.getElementById('eventTimeInput').value;
+      const note = document.getElementById('eventNoteInput').value.trim();
+      if (!title || !date) return;
+
+      customEvents.push({
+        id: 'ev_' + Date.now(),
+        title,
+        date,
+        time,
+        note,
+        category: selectedCategory,
+        completed: false
+      });
+
+      saveJSON(STORAGE_KEYS.customEvents, customEvents);
+      selectedDateStr = date;
+      const d = parseDate(date);
+      currentYear = d.getFullYear();
+      currentMonth = d.getMonth();
+
+      e.target.reset();
+      closeModal('addEventModal');
+      renderCalendar();
+      renderAgenda();
+      showToast('Сохранено в календарь');
+    };
+
+    // =========================================================================
+    // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК, СВАЙП И СТАТИСТИКА
+    // =========================================================================
+    const scheduleTab = document.getElementById('scheduleTab');
+    const profileTab = document.getElementById('profileTab');
+    const headerLegend = document.getElementById('headerLegend');
+    const navScheduleBtn = document.getElementById('navScheduleBtn');
+    const navProfileBtn = document.getElementById('navProfileBtn');
+    const openAddModalBtn = document.getElementById('openAddModalBtn');
+    const statsMonthBtn = document.getElementById('statsMonthBtn');
+    const statsAllBtn = document.getElementById('statsAllBtn');
+
+    function switchTab(tab) {
+      if (tab === 'schedule') {
+        scheduleTab.classList.remove('hidden');
+        profileTab.classList.add('hidden');
+        headerLegend.classList.remove('hidden');
+        openAddModalBtn.classList.remove('hidden');
+        navScheduleBtn.className = 'flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-blue-600 bg-blue-50 transition active:scale-95';
+        navProfileBtn.className = 'flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition active:scale-95';
+      } else {
+        scheduleTab.classList.add('hidden');
+        profileTab.classList.remove('hidden');
+        headerLegend.classList.add('hidden');
+        openAddModalBtn.classList.add('hidden');
+        navProfileBtn.className = 'flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-blue-600 bg-blue-50 transition active:scale-95';
+        navScheduleBtn.className = 'flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl text-slate-400 hover:text-slate-600 transition active:scale-95';
+        renderProfileStats();
+      }
+    }
+
+    navScheduleBtn.onclick = () => switchTab('schedule');
+    navProfileBtn.onclick = () => switchTab('profile');
+
+    statsMonthBtn.onclick = () => {
+      statsPeriod = 'month';
+      statsMonthBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition active:scale-[0.98]';
+      statsAllBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 transition active:scale-[0.98]';
+      renderProfileStats();
+    };
+
+    statsAllBtn.onclick = () => {
+      statsPeriod = 'all';
+      statsAllBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition active:scale-[0.98]';
+      statsMonthBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 transition active:scale-[0.98]';
+      renderProfileStats();
+    };
+
+    function isInCurrentMonth(dateStr) {
+      const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-`;
+      return dateStr.startsWith(prefix);
+    }
+
+    function renderProfileStats() {
+      let fullWorkouts = 0;
+      let totalExercisesDone = 0;
+
+      Object.entries(workoutProgress).forEach(([key, doneMap]) => {
+        const datePart = key.split('_')[0];
+        if (statsPeriod === 'month' && !isInCurrentMonth(datePart)) return;
+
+        const wId = key.endsWith('_A') ? 'A' : 'B';
+        const totalInW = WORKOUTS[wId].exercises.length;
+        const doneInW = Object.values(doneMap).filter(Boolean).length;
+        totalExercisesDone += doneInW;
+        if (doneInW >= totalInW) fullWorkouts++;
+      });
+
+      const poolCount = Object.entries(poolDone).filter(([dateStr, done]) => {
+        if (!done) return false;
+        return statsPeriod === 'all' || isInCurrentMonth(dateStr);
+      }).length;
+
+      const filteredEvents = statsPeriod === 'month'
+        ? customEvents.filter(e => isInCurrentMonth(e.date))
+        : customEvents;
+
+      const totalTasks = filteredEvents.length;
+      const doneTasks = filteredEvents.filter(e => e.completed).length;
+
+      document.getElementById('statWorkouts').textContent = fullWorkouts;
+      document.getElementById('statPool').textContent = poolCount;
+      document.getElementById('statExercises').textContent = totalExercisesDone;
+      document.getElementById('statTasks').textContent = `${doneTasks} / ${totalTasks}`;
+
+      const score = fullWorkouts + poolCount + doneTasks;
+      const rankEl = document.getElementById('profileRankBadge');
+      if (score >= 20) rankEl.textContent = 'Машина режима 🔥';
+      else if (score >= 10) rankEl.textContent = 'В отличном ритме 💪';
+      else if (score >= 3) rankEl.textContent = 'Хороший старт 🚀';
+      else rankEl.textContent = 'Начинающий атлет';
+
+      const catsToShow = [
+        { id: 'school', label: 'Школа', color: 'bg-emerald-500' },
+        { id: 'shoot', label: 'Съёмки', color: 'bg-amber-500' },
+        { id: 'personal', label: 'Личное', color: 'bg-slate-400' },
+        { id: 'sport', label: 'Доп. спорт', color: 'bg-blue-600' }
+      ];
+
+      document.getElementById('categoryBreakdown').innerHTML = catsToShow.map(c => {
+        const items = filteredEvents.filter(e => e.category === c.id);
+        const done = items.filter(e => e.completed).length;
+        const total = items.length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">${c.label}</span>
+              <span class="text-slate-400">${done} / ${total}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${c.color} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Свайп влево/вправо на карточке календаря
+    const swipeCard = document.getElementById('calendarSwipeCard');
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    swipeCard.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    swipeCard.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) {
+          currentMonth++;
+          if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        } else {
+          currentMonth--;
+          if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        }
+        renderCalendar();
+      }
+    }, { passive: true });
+
+    // Кнопки навигации месяцев
+    document.getElementById('prevMonthBtn').onclick = () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderCalendar();
+    };
+    document.getElementById('nextMonthBtn').onclick = () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    };
+    document.getElementById('todayBtn').onclick = () => {
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      selectedDateStr = formatDate(today);
+      renderCalendar();
+      renderAgenda();
+    };
+
+    // Модальные окна и утилиты
+    function showModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    ['workoutModal', 'poolModal', 'addEventModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function plural(n, forms) {
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return forms[0];
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1];
+      return forms[2];
+    }
+
+    renderCalendar();
+    renderAgenda();
+  </script>
+</body>
+</html>
+```
